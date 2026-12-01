@@ -21,4 +21,4 @@ export async function middleware(req) {
   return res
 }
 
-export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png).*)'] }
+export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|api/keepalive).*)'] }

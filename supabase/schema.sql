@@ -59,3 +59,15 @@ alter table turmas enable row level security;
 create policy admin_all on turmas for all to authenticated using (is_admin()) with check (is_admin());
 alter table alunos alter column turma drop not null, alter column turma drop default;
 alter table alunos add constraint alunos_turma_fk foreign key (turma) references turmas(id) on delete set null;
+
+-- migration "keepalive": o Vercel Cron chama /api/keepalive a cada 3 dias
+-- para o projeto (plano gratuito) não pausar por inatividade.
+create table if not exists public.keepalive (id int primary key default 1, pinged_at timestamptz not null default now());
+alter table public.keepalive enable row level security;
+create or replace function public.keepalive_ping() returns timestamptz language sql security definer set search_path = public as $$
+  insert into keepalive (id, pinged_at) values (1, now())
+  on conflict (id) do update set pinged_at = excluded.pinged_at
+  returning pinged_at;
+$$;
+revoke execute on function public.keepalive_ping() from public;
+grant execute on function public.keepalive_ping() to anon, authenticated;
